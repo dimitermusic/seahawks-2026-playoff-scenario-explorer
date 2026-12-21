@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Seahawks 2026 Playoff Tracker</title>
+    <style>
+      :root {
+        --bg: #070d19;
+        --panel: #0f192c;
+        --panel-2: #14223b;
+        --border: #23385e;
+        --text: #eef4ff;
+        --muted: #93a8c8;
+        --sea: #69be28;
+        --sea-glow: rgba(105, 190, 40, 0.16);
+        --green: #22c55e;
+        --red: #ef4444;
+        --amber: #f59e0b;
+        --cyan: #38bdf8;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: radial-gradient(
+          circle at 15% 0%,
+          #132544 0%,
+          var(--bg) 52%
+        );
+        color: var(--text);
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+      }
+      .wrap {
+        max-width: 1580px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 14px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 16px;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: #0a1324;
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+      }
+      .logo img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.3rem;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 0.84rem;
+        margin-top: 2px;
+      }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      button,
+      select {
+        background: var(--panel-2);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 7px 12px;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: 120ms ease;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--cyan);
+      }
+      button:disabled {
+        opacity: 0.42;
+        cursor: not-allowed;
+      }
+      button.active {
+        background: var(--sea);
+        color: #071b01;
+        border-color: var(--sea);
+        font-weight: 700;
+      }
+
+      .kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      @media (max-width: 980px) {
+        .kpis {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .kpi {
+        background: linear-gradient(
+          180deg,
+          rgba(20, 34, 59, 0.92),
+          rgba(15, 25, 44, 0.92)
+        );
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+      }
+      .kpi .k {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .kpi .v {
+        font-size: 1.55rem;
+        font-weight: 800;
+        margin-top: 4px;
+        font-variant-numeric: tabular-nums;
+      }
+      .kpi .m {
+        font-size: 0.78rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(360px, 450px) minmax(0, 1fr);
+        gap: 16px;
+      }
+      @media (max-width: 1080px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 14px;
+        min-width: 0;
+      }
+      .card-h {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+      }
+      .card-h h2 {
+        margin: 0;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+      .pill {
+        font-size: 0.74rem;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .impact-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        background: #0a1323;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px 10px;
+        font-size: 0.74rem;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .dot {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        margin-right: 4px;
+      }
+      .games-scroll {
+        max-height: 760px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .game {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 10px;
+        margin-bottom: 7px;
+        border-radius: 10px;
+        background: #0a1221;
+        border: 1px solid var(--border);
+      }
+      .game.imp-high {
+        border-color: rgba(56, 189, 248, 0.75);
+        background: linear-gradient(
+          90deg,
+          rgba(56, 189, 248, 0.16),
+          #0a1221 55%
+        );
+        box-shadow: inset 3px 0 0 var(--cyan);
+      }
+      .game.imp-med {
+        border-color: rgba(245, 158, 11, 0.55);
+        background: linear-gradient(
+          90deg,
+          rgba(245, 158, 11, 0.11),
+          #0a1221 55%
+        );
+        box-shadow: inset 3px 0 0 var(--amber);
+      }
+      .game.imp-low {
+        border-color: var(--border);
+        opacity: 0.9;
+      }
+      .game.locked {
+        border-color: var(--sea);
+        background: linear-gradient(90deg, var(--sea-glow), #0a1221 60%);
+        box-shadow: inset 4px 0 0 var(--sea);
+        opacity: 1;
+      }
+      .g-name {
+        font-weight: 700;
+        font-size: 0.84rem;
+      }
+      .g-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+        font-size: 0.72rem;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      .impact-badge {
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      .imp-high .impact-badge {
+        background: rgba(56, 189, 248, 0.22);
+        color: #7dd3fc;
+      }
+      .imp-med .impact-badge {
+        background: rgba(245, 158, 11, 0.2);
+        color: #fcd34d;
+      }
+      .imp-low .impact-badge {
+        background: rgba(148, 163, 184, 0.15);
+        color: #cbd5e1;
+      }
+      .locked .impact-badge {
+        background: rgba(105, 190, 40, 0.24);
+        color: #b9f689;
+      }
+      .btns {
+        display: flex;
+        gap: 4px;
+        flex-shrink: 0;
+      }
+      .btns button {
+        padding: 5px 8px;
+        font-size: 0.74rem;
+      }
+
+      .tree-box {
+        background: #09111f;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        overflow-x: auto;
+      }
+      .tree-node {
+        cursor: pointer;
+      }
+      .tree-node:hover rect {
+        filter: brightness(1.15);
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin: 14px 0 10px;
+      }
+      .table-wrap {
+        max-height: 430px;
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+      }
+      table {
+        width: 100%;
+        min-width: 1180px;
+        border-collapse: collapse;
+        font-size: 0.77rem;
+      }
+      th {
+        position: sticky;
+        top: 0;
+        background: #0a1221;
+        color: var(--muted);
+        text-align: left;
+        padding: 8px;
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+      th.sea,
+      td.sea {
+        color: #b9f689;
+        background: rgba(105, 190, 40, 0.08);
+        font-weight: 700;
+      }
+      td {
+        padding: 7px 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      tbody tr.locked-row {
+        background: rgba(105, 190, 40, 0.05);
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .lock-star {
+        color: #b9f689;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div class="brand">
+          <div class="logo">
+            <img
+              src="https://a.espncdn.com/i/teamlogos/nfl/500/sea.png"
+              alt="Seahawks"
+              onerror="
+                this.replaceWith(
+                  Object.assign(document.createElement('span'), {
+                    textContent: 'SEA',
+                    style: 'font-weight:800;color:#69be28;font-size:0.8rem;',
+                  }),
+                )
+              "
+            />
+          </div>
+          <div>
+            <h1>Seahawks 2026 Playoff Tracker</h1>
+            <div class="sub">
+              Week 16–18 NFC Slate · 9–5 SEA · Next: LAR @ SEA Fri Dec 25, 5:15
+              PM PST
+            </div>
+          </div>
+        </div>
+        <div class="actions">
+          <button id="btnOdds">Sync Vegas Odds</button>
+          <button id="btnFinals">Sync Final Scores</button>
+          <button id="btnUndo" disabled>Undo</button>
+          <button id="btnRedo" disabled>Redo</button>
+          <button id="btnReset">Reset Locks</button>
+          <button id="btnClearFinals">Clear Finals</button>
+        </div>
+      </header>
+
+      <section class="kpis">
+        <div class="kpi">
+          <div class="k">Seattle Sample Share</div>
+          <div class="v" style="color: var(--green)" id="kClinch">—</div>
+          <div class="m" id="kClinchSub">Worker Monte Carlo</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Simulated Worlds</div>
+          <div class="v" id="kPaths">12,000</div>
+          <div class="m" id="kOpen">Unlocked games</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Non-Playoff Share</div>
+          <div class="v" style="color: var(--red)" id="kElim">—</div>
+          <div class="m" id="kElimSub">Sampled worlds</div>
+        </div>
+        <div class="kpi">
+          <div class="k">Next SEA Line</div>
+          <div class="v" id="kLine">SEA -4.5</div>
+          <div class="m" id="kLineMeta">W16 LAR @ SEA</div>
+        </div>
+      </section>
+
+      <div class="layout">
+        <section class="card">
+          <div class="card-h">
+            <h2>Scenario Modeler</h2>
+            <div class="actions">
+              <button id="btnSortImpact">Sort: Slate</button>
+              <span class="pill" id="syncPill">Ready</span>
+            </div>
+          </div>
+          <div class="impact-legend">
+            <span
+              ><i class="dot" style="background: var(--cyan)"></i>High
+              (&ge;8%)</span
+            >
+            <span
+              ><i class="dot" style="background: var(--amber)"></i>Med
+              (3–8%)</span
+            >
+            <span
+              ><i class="dot" style="background: #94a3b8"></i>Low (&lt;3%)</span
+            >
+            <span
+              ><i class="dot" style="background: var(--sea)"></i>Locked</span
+            >
+          </div>
+          <div class="games-scroll" id="gamesList"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-h">
+            <h2>Clinch Tree</h2>
+            <span class="pill" id="coveragePill"></span>
+          </div>
+          <div id="treeBox"></div>
+
+          <div class="toolbar">
+            <h2>Ranked Full Scenarios</h2>
+            <div class="actions">
+              <select id="outcomeFilter">
+                <option value="ALL">All scenarios</option>
+                <option value="IN">In-sample playoff</option>
+                <option value="OUT">In-sample out</option>
+              </select>
+              <button id="prevPage">Prev</button>
+              <span class="pill" id="pagePill">1 / 1</span>
+              <button id="nextPage">Next</button>
+              <button id="exportCsv">CSV</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Status</th>
+                  <th>Share</th>
+                  <th>SEA Slate</th>
+                  <th class="sea">SEA</th>
+                  <th>SF</th>
+                  <th>LAR</th>
+                  <th>DET</th>
+                  <th>CHI</th>
+                  <th>MIN</th>
+                  <th>CAR</th>
+                  <th>NYG</th>
+                  <th>GB</th>
+                  <th>Winners (* = locked)</th>
+                </tr>
+              </thead>
+              <tbody id="scenarioRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      const ODDS_API_KEY = "8b3f78b00454ad5fa79e5d4507f20765";
+      const STORAGE_KEY = "seahawks_2026_playoff_state";
+      const SAMPLES = 12000;
+      const PAGE_SIZE = 150;
+
+      const TEAMS = [
+        "SF",
+        "CHI",
+        "DET",
+        "MIN",
+        "SEA",
+        "CAR",
+        "NYG",
+        "LAR",
+        "GB",
+        "WAS",
+        "DAL",
+        "PHI",
+        "TB",
+        "ARI",
+        "ATL",
+        "NO",
+      ];
+      const T_IDX = Object.fromEntries(TEAMS.map((t, i) => [t, i]));
+      const DIV_LIST = [
+        ["SF", "SEA", "LAR", "ARI"].map((t) => T_IDX[t]),
+        ["CHI", "DET", "MIN", "GB"].map((t) => T_IDX[t]),
+        ["CAR", "TB", "ATL", "NO"].map((t) => T_IDX[t]),
+        ["NYG", "WAS", "DAL", "PHI"].map((t) => T_IDX[t]),
+      ];
+
+      const BASE_REC = {
+        SF: { w: 13, l: 1, t: 0, c: 9 },
+        CHI: { w: 11, l: 3, t: 0, c: 7 },
+        DET: { w: 11, l: 3, t: 0, c: 7 },
+        MIN: { w: 10, l: 4, t: 0, c: 7 },
+        SEA: { w: 9, l: 5, t: 0, c: 5 },
+        CAR: { w: 8, l: 6, t: 0, c: 6 },
+        NYG: { w: 8, l: 5, t: 1, c: 3 },
+        LAR: { w: 8, l: 6, t: 0, c: 5 },
+        GB: { w: 8, l: 6, t: 0, c: 5 },
+        WAS: { w: 6, l: 7, t: 1, c: 4 },
+        DAL: { w: 5, l: 9, t: 0, c: 4 },
+        PHI: { w: 4, l: 10, t: 0, c: 3 },
+        TB: { w: 5, l: 9, t: 0, c: 4 },
+        ARI: { w: 4, l: 10, t: 0, c: 3 },
+        ATL: { w: 4, l: 10, t: 0, c: 3 },
+        NO: { w: 4, l: 10, t: 0, c: 2 },
+      };
+      const BASE_W = Int16Array.from(TEAMS, (t) => BASE_REC[t].w);
+      const BASE_L = Int16Array.from(TEAMS, (t) => BASE_REC[t].l);
+      const BASE_T = Int16Array.from(TEAMS, (t) => BASE_REC[t].t);
+      const BASE_C = Int16Array.from(TEAMS, (t) => BASE_REC[t].c);
+      const SEA_IDX = T_IDX.SEA;
+
+      const GAMES = [
+        {
+          id: 0,
+          wk: "W16",
+          away: "LAR",
+          home: "SEA",
+          conf: true,
+          homeProb: 0.695,
+          spread: "SEA -4.5",
+        },
+        {
+          id: 1,
+          wk: "W16",
+          away: "GB",
+          home: "CHI",
+          conf: true,
+          homeProb: 0.688,
+          spread: "CHI -4.5",
+        },
+        {
+          id: 2,
+          wk: "W16",
+          away: "WAS",
+          home: "MIN",
+          conf: true,
+          homeProb: 0.7,
+          spread: "MIN -7.0",
+        },
+        {
+          id: 3,
+          wk: "W16",
+          away: "NYG",
+          home: "DET",
+          conf: true,
+          homeProb: 0.745,
+          spread: "DET -6.5",
+        },
+        {
+          id: 4,
+          wk: "W16",
+          away: "SF",
+          home: "ARI",
+          conf: true,
+          homeProb: 0.72,
+          spread: "SF -6.5",
+        },
+        {
+          id: 5,
+          wk: "W16",
+          away: "ATL",
+          home: "CAR",
+          conf: true,
+          homeProb: 0.56,
+          spread: "CAR -1.5",
+        },
+        {
+          id: 6,
+          wk: "W16",
+          away: "TB",
+          home: "NO",
+          conf: true,
+          homeProb: 0.55,
+          spread: "TB -2.0",
+        },
+        {
+          id: 7,
+          wk: "W16",
+          away: "PHI",
+          home: "DAL",
+          conf: true,
+          homeProb: 0.52,
+          spread: null,
+        },
+        {
+          id: 8,
+          wk: "W17",
+          away: "SEA",
+          home: "CAR",
+          conf: true,
+          homeProb: 0.56,
+          spread: null,
+        },
+        {
+          id: 9,
+          wk: "W17",
+          away: "DET",
+          home: "CHI",
+          conf: true,
+          homeProb: 0.5,
+          spread: null,
+        },
+        {
+          id: 10,
+          wk: "W17",
+          away: "LAR",
+          home: "TB",
+          conf: true,
+          homeProb: 0.54,
+          spread: null,
+        },
+        {
+          id: 11,
+          wk: "W17",
+          away: "NYG",
+          home: "DAL",
+          conf: true,
+          homeProb: 0.5,
+          spread: null,
+        },
+        {
+          id: 12,
+          wk: "W17",
+          away: "SF",
+          home: "GB",
+          conf: true,
+          homeProb: 0.58,
+          spread: null,
+        },
+        {
+          id: 13,
+          wk: "W17",
+          away: "MIN",
+          home: "PHI",
+          conf: true,
+          homeProb: 0.58,
+          spread: null,
+        },
+        {
+          id: 14,
+          wk: "W17",
+          away: "WAS",
+          home: "ATL",
+          conf: true,
+          homeProb: 0.52,
+          spread: null,
+        },
+        {
+          id: 15,
+          wk: "W17",
+          away: "ARI",
+          home: "NO",
+          conf: true,
+          homeProb: 0.51,
+          spread: null,
+        },
+        {
+          id: 16,
+          wk: "W18",
+          away: "SEA",
+          home: "LAR",
+          conf: true,
+          homeProb: 0.5,
+          spread: null,
+        },
+        {
+          id: 17,
+          wk: "W18",
+          away: "CHI",
+          home: "MIN",
+          conf: true,
+          homeProb: 0.5,
+          spread: null,
+        },
+        {
+          id: 18,
+          wk: "W18",
+          away: "DET",
+          home: "GB",
+          conf: true,
+          homeProb: 0.5,
+          spread: null,
+        },
+        {
+          id: 19,
+          wk: "W18",
+          away: "PHI",
+          home: "NYG",
+          conf: true,
+          homeProb: 0.52,
+          spread: null,
+        },
+        {
+          id: 20,
+          wk: "W18",
+          away: "DAL",
+          home: "WAS",
+          conf: true,
+          homeProb: 0.5,
+          spread: null,
+        },
+        {
+          id: 21,
+          wk: "W18",
+          away: "CAR",
+          home: "TB",
+          conf: true,
+          homeProb: 0.51,
+          spread: null,
+        },
+        {
+          id: 22,
+          wk: "W18",
+          away: "NO",
+          home: "ATL",
+          conf: true,
+          homeProb: 0.5,
+          spread: null,
+        },
+        {
+          id: 23,
+          wk: "W18",
+          away: "ARI",
+          home: "SF",
+          conf: true,
+          homeProb: 0.3,
+          spread: null,
+        },
+      ].map((g) => ({ ...g, aIdx: T_IDX[g.away], hIdx: T_IDX[g.home] }));
+
+      const PIVOT_IDS = [0, 8, 16];
+      const locks = new Int8Array(GAMES.length).fill(-1);
+      let overrides = {};
+      let past = [],
+        future = [],
+        page = 0;
+      let sortByImpact = false;
+      let latestSim = null;
+      let jobSeq = 0;
+
+      const TEAM_FULL_TO_CODE = {
+        "Arizona Cardinals": "ARI",
+        "Atlanta Falcons": "ATL",
+        "Carolina Panthers": "CAR",
+        "Chicago Bears": "CHI",
+        "Dallas Cowboys": "DAL",
+        "Detroit Lions": "DET",
+        "Green Bay Packers": "GB",
+        "Los Angeles Rams": "LAR",
+        "Minnesota Vikings": "MIN",
+        "New Orleans Saints": "NO",
+        "New York Giants": "NYG",
+        "Philadelphia Eagles": "PHI",
+        "San Francisco 49ers": "SF",
+        "Seattle Seahawks": "SEA",
+        "Tampa Bay Buccaneers": "TB",
+        "Washington Commanders": "WAS",
+      };
+      const normCode = (c) => (c === "WSH" ? "WAS" : c);
+      const americanToProb = (o) => (o < 0 ? -o / (-o + 100) : 100 / (o + 100));
+      const deVig = (a, h) => {
+        const pa = americanToProb(a),
+          ph = americanToProb(h);
+        return Number.isFinite(pa) && Number.isFinite(ph) && pa + ph > 0
+          ? ph / (pa + ph)
+          : null;
+      };
+      const pickBook = (books = []) => {
+        for (const k of ["draftkings", "fanduel", "betmgm", "caesars"]) {
+          const b = books.find((x) => x.key === k);
+          if (b) return b;
+        }
+        return books[0] || null;
+      };
+      function effectiveProb(id) {
+        const ov = overrides[id];
+        if (ov && typeof ov.finalWinner === "number")
+          return ov.finalWinner === 1 ? 1 : 0;
+        if (ov && typeof ov.homeProb === "number") return ov.homeProb;
+        return GAMES[id].homeProb;
+      }
+      function gameLine(id) {
+        const g = GAMES[id],
+          ov = overrides[id];
+        if (ov && typeof ov.finalWinner === "number")
+          return `Final · ${ov.finalWinner === 1 ? g.home : g.away}`;
+        if (ov && typeof ov.homeSpread === "number")
+          return `${g.home} ${ov.homeSpread > 0 ? `+${ov.homeSpread}` : ov.homeSpread}`;
+        return g.spread || "TBD";
+      }
+      function esc(s) {
+        return String(s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const workerCode = `
+self.onmessage = (e) => {
+  const { seq, samples, locks, probs, baseW, baseL, baseT, baseC, divList, seaIdx, gamesMeta, pivotIds } = e.data;
+  const gLen = gamesMeta.length;
+  let x = 20261220 >>> 0;
+  const rand = () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x >>>= 0; x ^= x << 5; x >>>= 0; return (x >>> 0) / 4294967296; };
+
+  const w = new Int16Array(16), l = new Int16Array(16), c = new Int16Array(16);
+  const champs = new Uint8Array(16);
+  const winnersAll = new Uint8Array(samples * gLen);
+  const wAll = new Int16Array(samples * 16);
+  const lAll = new Int16Array(samples * 16);
+  const clinchedArr = new Uint8Array(samples);
+  const seaSlateArr = new Uint8Array(samples);
+  const homeIn = new Int32Array(gLen), homeN = new Int32Array(gLen);
+  const awayIn = new Int32Array(gLen), awayN = new Int32Array(gLen);
+  let inCnt = 0;
+
+  for (let s = 0; s < samples; s++) {
+    w.set(baseW); l.set(baseL); c.set(baseC); champs.fill(0);
+    const wOff = s * gLen, tOff = s * 16;
+    for (let i = 0; i < gLen; i++) {
+      const g = gamesMeta[i];
+      const hw = locks[i] !== -1 ? (locks[i] === 1) : (rand() < probs[i]);
+      winnersAll[wOff + i] = hw ? 1 : 0;
+      const win = hw ? g.hIdx : g.aIdx, lose = hw ? g.aIdx : g.hIdx;
+      if (w[win] + l[win] + baseT[win] < 17) w[win]++;
+      if (w[lose] + l[lose] + baseT[lose] < 17) l[lose]++;
+      if (g.conf) c[win]++;
+    }
+    wAll.set(w, tOff); lAll.set(l, tOff);
+    for (let d = 0; d < 4; d++) {
+      let best = divList[d][0];
+      for (const ti of divList[d]) if (w[ti] > w[best] || (w[ti] === w[best] && c[ti] > c[best])) best = ti;
+      champs[best] = 1;
+    }
+    let clinched = champs[seaIdx] ? 1 : 0;
+    if (!clinched) {
+      const pool = [];
+      for (let ti = 0; ti < 16; ti++) if (!champs[ti]) pool.push(ti);
+      pool.sort((a, b) => (w[b] - w[a]) || (c[b] - c[a]) || (a - b));
+      if (pool.slice(0, 3).includes(seaIdx)) clinched = 1;
+    }
+    clinchedArr[s] = clinched;
+    seaSlateArr[s] = winnersAll[wOff] + winnersAll[wOff + 8] + winnersAll[wOff + 16];
+    inCnt += clinched;
+    for (let i = 0; i < gLen; i++) {
+      if (winnersAll[wOff + i]) { homeN[i]++; homeIn[i] += clinched; }
+      else { awayN[i]++; awayIn[i] += clinched; }
+    }
+  }
+
+  const impacts = new Float32Array(gLen);
+  for (let i = 0; i < gLen; i++) {
+    impacts[i] = (locks[i] !== -1 || !homeN[i] || !awayN[i]) ? 0 : Math.abs((homeIn[i] / homeN[i]) - (awayIn[i] / awayN[i])) * 100;
+  }
+  self.postMessage({ seq, inCnt, outCnt: samples - inCnt, impacts, winnersAll, wAll, lAll, clinchedArr, seaSlateArr }, [winnersAll.buffer, wAll.buffer, lAll.buffer, clinchedArr.buffer, seaSlateArr.buffer, impacts.buffer]);
+};
+`;
+      const worker = new Worker(
+        URL.createObjectURL(
+          new Blob([workerCode], { type: "application/javascript" }),
+        ),
+      );
+
+      function condCount(sim, predFn) {
+        let n = 0,
+          cl = 0;
+        const gLen = GAMES.length;
+        for (let s = 0; s < SAMPLES; s++) {
+          if (!predFn(s * gLen)) continue;
+          n++;
+          cl += sim.clinchedArr[s];
+        }
+        return { n, cl, p: n ? cl / n : 0 };
+      }
+
+      function drawTree(sim) {
+        const lockedIds = GAMES.filter((g) => locks[g.id] !== -1);
+        const remaining = PIVOT_IDS.filter((id) => locks[id] === -1);
+        const depth = remaining.length;
+        const nodeW = 290,
+          nodeH = 66,
+          gapX = 96;
+        const W = Math.max(540, 28 + (depth + 1) * nodeW + depth * gapX);
+        const H = Math.max(156, (1 << depth) * (nodeH + 16) + 24);
+        const nodes = [],
+          edges = [];
+
+        function build(d, reqs, y0, y1, title, pid, val, parentP) {
+          const id = nodes.length,
+            x = 14 + d * (nodeW + gapX),
+            y = (y0 + y1) / 2;
+          const st =
+            d === 0
+              ? { n: SAMPLES, cl: sim.inCnt, p: sim.pIn }
+              : condCount(sim, (wOff) => {
+                  for (let i = 0; i < reqs.length; i++)
+                    if (sim.winnersAll[wOff + reqs[i][0]] !== reqs[i][1])
+                      return false;
+                  return true;
+                });
+          const delta =
+            d > 0 && parentP !== null && st.n > 0
+              ? ` (${st.p - parentP >= 0 ? "+" : ""}${((st.p - parentP) * 100).toFixed(1)}pp)`
+              : "";
+          const status =
+            st.n === 0
+              ? "0 / 0 in sample"
+              : `${(st.p * 100).toFixed(1)}% share${delta}`;
+          const stroke =
+            st.n === 0
+              ? "#475569"
+              : st.cl === st.n
+                ? "#22c55e"
+                : st.cl === 0
+                  ? "#ef4444"
+                  : "#f59e0b";
+          const fill =
+            st.n === 0
+              ? "#0c1320"
+              : st.cl === st.n
+                ? "#0b2417"
+                : st.cl === 0
+                  ? "#281016"
+                  : "#241a0a";
+          const meta = st.n
+            ? `${st.cl.toLocaleString()} / ${st.n.toLocaleString()} worlds`
+            : "Pruned";
+          nodes.push({ id, x, y, title, status, meta, stroke, fill, pid, val });
+
+          if (d < depth && st.n > 0) {
+            const nextPid = remaining[d],
+              g = GAMES[nextPid],
+              mid = (y0 + y1) / 2;
+            const awaySt = condCount(sim, (wOff) => {
+              for (let i = 0; i < reqs.length; i++)
+                if (sim.winnersAll[wOff + reqs[i][0]] !== reqs[i][1])
+                  return false;
+              return sim.winnersAll[wOff + nextPid] === 0;
+            });
+            const homeSt = condCount(sim, (wOff) => {
+              for (let i = 0; i < reqs.length; i++)
+                if (sim.winnersAll[wOff + reqs[i][0]] !== reqs[i][1])
+                  return false;
+              return sim.winnersAll[wOff + nextPid] === 1;
+            });
+            if (awaySt.n > 0) {
+              const cId = build(
+                d + 1,
+                [...reqs, [nextPid, 0]],
+                y0,
+                mid,
+                `${g.wk} ${g.away} over ${g.home}`,
+                nextPid,
+                0,
+                st.p,
+              );
+              edges.push({ from: id, to: cId, lbl: `${g.away} W`, dy: -8 });
+            }
+            if (homeSt.n > 0) {
+              const cId = build(
+                d + 1,
+                [...reqs, [nextPid, 1]],
+                mid,
+                y1,
+                `${g.wk} ${g.home} over ${g.away}`,
+                nextPid,
+                1,
+                st.p,
+              );
+              edges.push({ from: id, to: cId, lbl: `${g.home} W`, dy: 14 });
+            }
+          }
+          return id;
+        }
+
+        const rootTitle = lockedIds.length
+          ? `Locked: ${lockedIds.map((g) => `${g.wk} ${locks[g.id] ? g.home : g.away}`).join(", ")}`
+          : "Current slate";
+        build(0, [], 12, H - 12, rootTitle, null, null, null);
+
+        let svg = `<div class="tree-box"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
+        for (const e of edges) {
+          const p = nodes[e.from],
+            c = nodes[e.to],
+            x1 = p.x + nodeW,
+            mx = (x1 + c.x) / 2;
+          svg += `<path d="M ${x1} ${p.y} C ${mx} ${p.y}, ${mx} ${c.y}, ${c.x} ${c.y}" fill="none" stroke="#365382" stroke-width="1.6"/>`;
+          svg += `<text x="${x1 + 8}" y="${p.y + e.dy}" fill="#bfd0ea" font-size="10.5" font-weight="600">${esc(e.lbl)}</text>`;
+        }
+        for (const n of nodes) {
+          svg += `<g class="tree-node" data-pid="${n.pid ?? ""}" data-val="${n.val ?? ""}" transform="translate(${n.x},${n.y - nodeH / 2})">
+      <rect width="${nodeW}" height="${nodeH}" rx="8" fill="${n.fill}" stroke="${n.stroke}" stroke-width="1.8"/>
+      <text x="10" y="19" fill="#edf4ff" font-size="10.5" font-weight="700">${esc(n.title)}</text>
+      <text x="10" y="38" fill="${n.stroke}" font-size="11.5" font-weight="800">${esc(n.status)}</text>
+      <text x="10" y="55" fill="#93a8c8" font-size="10">${esc(n.meta)}</text>
+    </g>`;
+        }
+        svg += `</svg></div>`;
+        const box = document.getElementById("treeBox");
+        box.innerHTML = svg;
+        box.onclick = (ev) => {
+          const gEl = ev.target.closest(".tree-node");
+          if (!gEl || gEl.dataset.pid === "") return;
+          mutate(() => {
+            locks[Number(gEl.dataset.pid)] = Number(gEl.dataset.val);
+            page = 0;
+          });
+        };
+      }
+
+      function renderFromSim(sim) {
+        latestSim = sim;
+        const lockedCount = Array.from(locks).filter((x) => x !== -1).length;
+        const pIn = sim.inCnt / SAMPLES,
+          pOut = sim.outCnt / SAMPLES;
+
+        document.getElementById("kClinch").textContent =
+          `${(pIn * 100).toFixed(1)}%`;
+        document.getElementById("kClinchSub").textContent =
+          `${sim.inCnt.toLocaleString()} / ${SAMPLES.toLocaleString()} worlds`;
+        document.getElementById("kPaths").textContent =
+          SAMPLES.toLocaleString();
+        document.getElementById("kOpen").textContent =
+          `${GAMES.length - lockedCount} unlocked games`;
+        document.getElementById("kElim").textContent =
+          `${(pOut * 100).toFixed(1)}%`;
+        document.getElementById("kElimSub").textContent =
+          `${sim.outCnt.toLocaleString()} / ${SAMPLES.toLocaleString()} worlds`;
+        document.getElementById("kLine").textContent = gameLine(0);
+
+        const sortBtn = document.getElementById("btnSortImpact");
+        sortBtn.textContent = sortByImpact ? "Sort: Impact" : "Sort: Slate";
+        sortBtn.classList.toggle("active", sortByImpact);
+
+        const list = GAMES.map((g) => ({ g, swing: sim.impacts[g.id] }));
+        if (sortByImpact)
+          list.sort(
+            (a, b) =>
+              (locks[a.g.id] !== -1 ? 1 : 0) - (locks[b.g.id] !== -1 ? 1 : 0) ||
+              b.swing - a.swing ||
+              a.g.id - b.g.id,
+          );
+
+        let spreads = 0,
+          finals = 0,
+          tbds = 0;
+        for (const g of GAMES) {
+          const ov = overrides[g.id];
+          if (ov && typeof ov.finalWinner === "number") finals++;
+          else if ((ov && typeof ov.homeSpread === "number") || g.spread)
+            spreads++;
+          else tbds++;
+        }
+        document.getElementById("coveragePill").textContent =
+          `${spreads} spreads · ${finals} final · ${tbds} TBD`;
+
+        document.getElementById("gamesList").innerHTML = list
+          .map(({ g, swing }) => {
+            const l = locks[g.id];
+            const impClass =
+              l !== -1
+                ? "locked"
+                : swing >= 8
+                  ? "imp-high"
+                  : swing >= 3
+                    ? "imp-med"
+                    : "imp-low";
+            return `<div class="game ${impClass}">
+      <div><div class="g-name">${g.wk} ${g.away} @ ${g.home}</div>
+      <div class="g-meta"><span>${gameLine(g.id)}</span><span class="impact-badge">${l !== -1 ? "LOCKED" : `${swing.toFixed(1)}% impact`}</span></div></div>
+      <div class="btns">
+        <button data-id="${g.id}" data-v="0" class="${l === 0 ? "active" : ""}">${g.away}</button>
+        <button data-id="${g.id}" data-v="1" class="${l === 1 ? "active" : ""}">${g.home}</button>
+        <button data-id="${g.id}" data-v="-1" class="${l === -1 ? "active" : ""}">Any</button>
+      </div>
+    </div>`;
+          })
+          .join("");
+
+        drawTree({ ...sim, pIn });
+
+        const filter = document.getElementById("outcomeFilter").value;
+        const matched = [];
+        for (let s = 0; s < SAMPLES; s++) {
+          const cl = sim.clinchedArr[s];
+          if (
+            filter === "ALL" ||
+            (filter === "IN" && cl === 1) ||
+            (filter === "OUT" && cl === 0)
+          )
+            matched.push(s);
+        }
+        renderFromSim.matched = matched;
+        const pages = Math.max(1, Math.ceil(matched.length / PAGE_SIZE));
+        page = Math.min(page, pages - 1);
+        const start = page * PAGE_SIZE;
+        const slice = matched.slice(start, start + PAGE_SIZE);
+        const share = (1 / SAMPLES) * 100;
+        const cols = [
+          "SEA",
+          "SF",
+          "LAR",
+          "DET",
+          "CHI",
+          "MIN",
+          "CAR",
+          "NYG",
+          "GB",
+        ].map((t) => T_IDX[t]);
+
+        document.getElementById("pagePill").textContent =
+          `${page + 1} / ${pages} (${matched.length.toLocaleString()})`;
+        document.getElementById("scenarioRows").innerHTML = slice
+          .map((s, i) => {
+            const isIn = sim.clinchedArr[s] === 1,
+              tOff = s * 16,
+              wOff = s * GAMES.length;
+            const recCells = cols
+              .map((ti, idx) => {
+                const wv = sim.wAll[tOff + ti],
+                  lv = sim.lAll[tOff + ti],
+                  tv = BASE_T[ti];
+                return `<td class="${idx === 0 ? "sea" : ""}">${tv ? `${wv}-${lv}-${tv}` : `${wv}-${lv}`}</td>`;
+              })
+              .join("");
+            const winners = GAMES.map((g, gi) => {
+              const code = sim.winnersAll[wOff + gi] ? g.home : g.away;
+              return locks[gi] !== -1
+                ? `<span class="lock-star">${code}*</span>`
+                : code;
+            }).join(" ");
+            return `<tr class="${lockedCount ? "locked-row" : ""}">
+      <td>${start + i + 1}</td>
+      <td style="color:${isIn ? "var(--green)" : "var(--red)"};font-weight:700">${isIn ? "IN" : "OUT"}</td>
+      <td>${share.toFixed(3)}%</td><td class="mono">${sim.seaSlateArr[s]}/3</td>${recCells}<td class="mono">${winners}</td>
+    </tr>`;
+          })
+          .join("");
+      }
+
+      function scheduleSim() {
+        const seq = ++jobSeq;
+        document.getElementById("syncPill").textContent = "Simulating...";
+        worker.postMessage({
+          seq,
+          samples: SAMPLES,
+          locks: Array.from(locks),
+          probs: GAMES.map((g) => effectiveProb(g.id)),
+          baseW: Array.from(BASE_W),
+          baseL: Array.from(BASE_L),
+          baseT: Array.from(BASE_T),
+          baseC: Array.from(BASE_C),
+          divList: DIV_LIST,
+          seaIdx: SEA_IDX,
+          gamesMeta: GAMES.map((g) => ({
+            aIdx: g.aIdx,
+            hIdx: g.hIdx,
+            conf: g.conf,
+          })),
+          pivotIds: PIVOT_IDS,
+        });
+      }
+      worker.onmessage = (e) => {
+        if (e.data.seq !== jobSeq) return;
+        document.getElementById("syncPill").textContent = "Ready";
+        renderFromSim(e.data);
+      };
+
+      function snapshot() {
+        return {
+          locks: Array.from(locks),
+          overrides: structuredClone(overrides),
+          filter: document.getElementById("outcomeFilter").value,
+          page,
+          sortByImpact,
+        };
+      }
+      function applySnap(s) {
+        if (!s || typeof s !== "object") return false;
+        if (Array.isArray(s.locks))
+          for (let i = 0; i < GAMES.length; i++) locks[i] = s.locks[i] ?? -1;
+        overrides = {};
+        if (s.overrides && typeof s.overrides === "object") {
+          for (const k of Object.keys(s.overrides)) {
+            const id = Number(k);
+            if (Number.isInteger(id) && id >= 0 && id < GAMES.length)
+              overrides[id] = { ...s.overrides[k] };
+          }
+        }
+        if (s.filter) document.getElementById("outcomeFilter").value = s.filter;
+        page = Number.isInteger(s.page) ? s.page : 0;
+        if (typeof s.sortByImpact === "boolean") sortByImpact = s.sortByImpact;
+        return true;
+      }
+      function save() {
+        try {
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({
+              current: snapshot(),
+              past: past.slice(-100),
+              future: future.slice(-100),
+            }),
+          );
+        } catch (_) {}
+        document.getElementById("btnUndo").disabled = past.length === 0;
+        document.getElementById("btnRedo").disabled = future.length === 0;
+      }
+      function mutate(fn) {
+        const before = JSON.stringify(snapshot());
+        const prev = snapshot();
+        fn();
+        if (before !== JSON.stringify(snapshot())) {
+          past.push(prev);
+          future = [];
+        }
+        save();
+        scheduleSim();
+      }
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          past = Array.isArray(parsed.past) ? parsed.past.slice(-100) : [];
+          future = Array.isArray(parsed.future)
+            ? parsed.future.slice(-100)
+            : [];
+          if (parsed.current) applySnap(parsed.current);
+        } catch (_) {}
+      }
+
+      document.getElementById("gamesList").onclick = (ev) => {
+        const b = ev.target.closest("button[data-id]");
+        if (!b) return;
+        mutate(() => {
+          locks[Number(b.dataset.id)] = Number(b.dataset.v);
+          page = 0;
+        });
+      };
+      document.getElementById("exportCsv").onclick = () => {
+        const matched = renderFromSim.matched;
+        if (!latestSim || !matched) return;
+        const cols = [
+          "SEA",
+          "SF",
+          "LAR",
+          "DET",
+          "CHI",
+          "MIN",
+          "CAR",
+          "NYG",
+          "GB",
+        ].map((t) => T_IDX[t]);
+        const lines = [
+          "rank,status,share,sea_slate,SEA,SF,LAR,DET,CHI,MIN,CAR,NYG,GB,winners",
+        ];
+        matched.forEach((s, i) => {
+          const tOff = s * 16,
+            wOff = s * GAMES.length;
+          const recs = cols
+            .map((ti) =>
+              BASE_T[ti]
+                ? `${latestSim.wAll[tOff + ti]}-${latestSim.lAll[tOff + ti]}-${BASE_T[ti]}`
+                : `${latestSim.wAll[tOff + ti]}-${latestSim.lAll[tOff + ti]}`,
+            )
+            .join(",");
+          const winners = GAMES.map(
+            (g, gi) =>
+              `${latestSim.winnersAll[wOff + gi] ? g.home : g.away}${locks[gi] !== -1 ? "*" : ""}`,
+          ).join(" ");
+          lines.push(
+            `${i + 1},${latestSim.clinchedArr[s] ? "IN" : "OUT"},${((1 / SAMPLES) * 100).toFixed(4)}%,${latestSim.seaSlateArr[s]}/3,${recs},"${winners}"`,
+          );
+        });
+        const blob = new Blob([lines.join("\n")], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "seahawks_2026_mc_scenarios.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      async function syncOdds() {
+        const btn = document.getElementById("btnOdds");
+        btn.disabled = true;
+        document.getElementById("syncPill").textContent = "Syncing...";
+        try {
+          const res = await fetch(
+            `https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds?regions=us&markets=h2h,spreads&oddsFormat=american&apiKey=${encodeURIComponent(ODDS_API_KEY)}`,
+          );
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json(),
+            staged = [];
+          for (const ev of Array.isArray(data) ? data : []) {
+            const h = TEAM_FULL_TO_CODE[ev.home_team],
+              a = TEAM_FULL_TO_CODE[ev.away_team];
+            const g = GAMES.find((x) => x.home === h && x.away === a);
+            if (!g) continue;
+            const book = pickBook(ev.bookmakers);
+            const oh = book?.markets
+              ?.find((m) => m.key === "h2h")
+              ?.outcomes?.find((o) => o.name === ev.home_team);
+            const oa = book?.markets
+              ?.find((m) => m.key === "h2h")
+              ?.outcomes?.find((o) => o.name === ev.away_team);
+            if (!oh || !oa) continue;
+            const p = deVig(oa.price, oh.price);
+            if (p === null) continue;
+            const sh = book?.markets
+              ?.find((m) => m.key === "spreads")
+              ?.outcomes?.find((o) => o.name === ev.home_team);
+            staged.push({
+              id: g.id,
+              homeProb: p,
+              homeSpread: typeof sh?.point === "number" ? sh.point : null,
+              observedAt: Date.now(),
+            });
+          }
+          if (staged.length)
+            mutate(() => {
+              for (const s of staged)
+                if (typeof overrides[s.id]?.finalWinner !== "number")
+                  overrides[s.id] = {
+                    homeProb: s.homeProb,
+                    homeSpread: s.homeSpread,
+                    observedAt: s.observedAt,
+                  };
+            });
+          document.getElementById("syncPill").textContent =
+            `Synced ${staged.length}`;
+        } catch (e) {
+          document.getElementById("syncPill").textContent =
+            `Odds error (${e.message})`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      async function syncFinals() {
+        const btn = document.getElementById("btnFinals");
+        btn.disabled = true;
+        document.getElementById("syncPill").textContent = "Checking finals...";
+        try {
+          const res = await fetch(
+            "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard",
+          );
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json(),
+            staged = [];
+          for (const ev of data?.events || []) {
+            const comp = ev?.competitions?.[0];
+            if (!comp?.status?.type?.completed) continue;
+            const h = comp.competitors?.find((c) => c.homeAway === "home"),
+              a = comp.competitors?.find((c) => c.homeAway === "away");
+            const g = GAMES.find(
+              (x) =>
+                x.home === normCode(h?.team?.abbreviation) &&
+                x.away === normCode(a?.team?.abbreviation),
+            );
+            if (!g) continue;
+            const hs = Number(h.score),
+              as = Number(a.score);
+            if (Number.isFinite(hs) && Number.isFinite(as) && hs !== as)
+              staged.push({
+                id: g.id,
+                finalWinner: hs > as ? 1 : 0,
+                observedAt: Date.now(),
+              });
+          }
+          if (staged.length)
+            mutate(() => {
+              for (const s of staged) {
+                overrides[s.id] = {
+                  finalWinner: s.finalWinner,
+                  observedAt: s.observedAt,
+                };
+                locks[s.id] = s.finalWinner;
+              }
+            });
+          document.getElementById("syncPill").textContent =
+            `Finals ${staged.length}`;
+        } catch (e) {
+          document.getElementById("syncPill").textContent =
+            `Finals error (${e.message})`;
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      document.getElementById("btnOdds").onclick = syncOdds;
+      document.getElementById("btnFinals").onclick = syncFinals;
+      document.getElementById("btnSortImpact").onclick = () =>
+        mutate(() => {
+          sortByImpact = !sortByImpact;
+        });
+      document.getElementById("btnReset").onclick = () =>
+        mutate(() => {
+          locks.fill(-1);
+          page = 0;
+        });
+      document.getElementById("btnClearFinals").onclick = () =>
+        mutate(() => {
+          for (const k of Object.keys(overrides))
+            delete overrides[k].finalWinner;
+        });
+      document.getElementById("btnUndo").onclick = () => {
+        if (!past.length) return;
+        future.push(snapshot());
+        applySnap(past.pop());
+        save();
+        scheduleSim();
+      };
+      document.getElementById("btnRedo").onclick = () => {
+        if (!future.length) return;
+        past.push(snapshot());
+        applySnap(future.pop());
+        save();
+        scheduleSim();
+      };
+      document.getElementById("outcomeFilter").onchange = () =>
+        mutate(() => {
+          page = 0;
+        });
+      document.getElementById("prevPage").onclick = () => {
+        page = Math.max(0, page - 1);
+        save();
+        if (latestSim) renderFromSim(latestSim);
+      };
+      document.getElementById("nextPage").onclick = () => {
+        page += 1;
+        save();
+        if (latestSim) renderFromSim(latestSim);
+      };
+
+      load();
+      save();
+      scheduleSim();
+    </script>
+  </body>
+</html>
