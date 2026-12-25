@@ -1,4 +1,4 @@
-import { ODDS_API_KEY, PAGE_SIZE, RNG_SEED, SAMPLES, STORAGE_KEY } from "./config.js";
+import { PAGE_SIZE, RNG_SEED, SAMPLES, STORAGE_KEY } from "./config.js";
 import {
   BASE_C,
   BASE_L,
@@ -162,7 +162,7 @@ els.btnOdds.onclick = () =>
   runSync(
     els.btnOdds,
     "Syncing...",
-    () => fetchOdds({ games: GAMES, teamMap: TEAM_FULL_TO_CODE, apiKey: ODDS_API_KEY }),
+    () => fetchOdds({ games: GAMES, teamMap: TEAM_FULL_TO_CODE }),
     (items) => {
       if (items.length) store.applyOdds(items);
       return `Synced ${items.length}`;

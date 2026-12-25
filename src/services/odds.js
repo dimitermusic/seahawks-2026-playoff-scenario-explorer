@@ -16,11 +16,8 @@ function pickBook(books = []) {
   return books[0] || null;
 }
 
-export async function fetchOdds({ games, teamMap, apiKey }) {
-  const url =
-    `https://api.the-odds-api.com/v4/sports/americanfootball_nfl/odds` +
-    `?regions=us&markets=h2h,spreads&oddsFormat=american&apiKey=${encodeURIComponent(apiKey)}`;
-  const res = await fetch(url);
+export async function fetchOdds({ games, teamMap }) {
+  const res = await fetch("/.netlify/functions/odds");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
   const data = await res.json();
