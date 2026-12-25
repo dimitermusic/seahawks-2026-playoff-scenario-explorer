@@ -57,10 +57,14 @@ export async function setCachedSim(key, data) {
           }
         }
       };
-      tx.oncomplete = () => resolve();
-      tx.onerror = () => resolve();
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => {
+        console.warn("IndexedDB cache write failed:", tx.error);
+        resolve(false);
+      };
     });
-  } catch {
-    // Ignore storage quota/availability errors
+  } catch (err) {
+    console.warn("IndexedDB cache unavailable:", err);
+    return false;
   }
 }
