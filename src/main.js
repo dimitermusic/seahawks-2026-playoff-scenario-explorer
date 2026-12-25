@@ -83,28 +83,25 @@ function scheduleSim(state) {
 
 let latestSimKey = null;
 
-function fmtCount(n) {
-  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
-  if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
-  return String(n);
-}
-
 worker.onmessage = ({ data }) => {
   if (data.seq !== jobSeq) return;
   if (data.type === "error" || data.error) {
-    els.syncPill.textContent = `Worker error: ${data.error}`;
+    els.syncPill.style.removeProperty("--progress");
+    els.syncPill.textContent = `Unable to calculate scenarios: ${data.error}`;
     console.error("Worker error:", data.error);
     return;
   }
   if (data.type === "progress") {
     const pct = Math.min(99, Math.round((data.done / data.total) * 100));
-    els.syncPill.textContent = `Exact: ${pct}% (${fmtCount(data.done)} / ${fmtCount(data.total)})`;
+    els.syncPill.textContent = `Calculating scenarios… ${pct}%`;
+    els.syncPill.style.setProperty("--progress", `${pct}%`);
     return;
   }
   const { type, ...simData } = data;
   latestSim = simData;
   if (latestSimKey) setCachedSim(latestSimKey, simData);
   els.syncPill.textContent = "";
+  els.syncPill.style.removeProperty("--progress");
   render(store.getState(), latestSim, latestSlate);
 };
 

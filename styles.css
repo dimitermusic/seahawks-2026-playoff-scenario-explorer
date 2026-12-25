@@ -361,3 +361,19 @@ tbody tr.locked-row {
   font-weight: 700;
 }
 
+
+/* sync-pill-progress */
+#syncPill {
+  position: relative;
+  overflow: hidden;
+}
+#syncPill[style*="--progress"]::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--progress, 0%);
+  background: currentColor;
+  opacity: 0.14;
+  pointer-events: none;
+  transition: width 160ms ease-out;
+}
