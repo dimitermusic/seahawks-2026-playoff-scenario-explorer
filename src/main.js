@@ -56,7 +56,19 @@ function scheduleSim(state) {
   latestSlate = deriveSlate(GAMES, BASE_REC, state.done);
   const seq = ++jobSeq;
   els.syncPill.textContent = "Calculating...";
-  latestSimKey = makeSimKey({ seaIdx: latestSlate.seaIdx, locks: state.locks, probs, gamesMeta: latestSlate.gamesMeta });
+  const payload = {
+    seq, base: latestSlate.base,
+    locks: latestSlate.games.map((g) => getLock(state, g.id)),
+    probs: latestSlate.games.map((g) => effectiveProb(state, g)),
+    divList: DIV_LIST, divOf: Array.from(DIV_OF), seaIdx: SEA_IDX,
+    gamesMeta: latestSlate.games.map((g) => ({ aIdx: g.aIdx, hIdx: g.hIdx, conf: g.conf, isDiv: g.isDiv })),
+  };
+  latestSimKey = makeSimKey({
+    seaIdx: payload.seaIdx ?? latestSlate.seaIdx,
+    locks: payload.locks,
+    probs: payload.probs,
+    gamesMeta: payload.gamesMeta ?? latestSlate.gamesMeta,
+  });
   getCachedSim(latestSimKey).then((cached) => {
     if (seq !== jobSeq) return;
     if (cached) {
@@ -65,13 +77,7 @@ function scheduleSim(state) {
       render(store.getState(), latestSim, latestSlate);
       return;
     }
-    worker.postMessage({
-    seq, base: latestSlate.base,
-    locks: latestSlate.games.map((g) => getLock(state, g.id)),
-    probs: latestSlate.games.map((g) => effectiveProb(state, g)),
-    divList: DIV_LIST, divOf: Array.from(DIV_OF), seaIdx: SEA_IDX,
-    gamesMeta: latestSlate.games.map((g) => ({ aIdx: g.aIdx, hIdx: g.hIdx, conf: g.conf, isDiv: g.isDiv })),
-  });
+    worker.postMessage(payload);
   });
 }
 
