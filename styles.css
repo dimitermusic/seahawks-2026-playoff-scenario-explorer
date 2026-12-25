@@ -11,7 +11,6 @@
   --red: #ef4444;
   --amber: #f59e0b;
   --cyan: #38bdf8;
-        --final: #64748b;
 }
 * {
   box-sizing: border-box;
@@ -362,8 +361,3 @@ tbody tr.locked-row {
   font-weight: 700;
 }
 
-.game.final { border-color: rgba(100,116,139,.55); background: linear-gradient(90deg, rgba(100,116,139,.14), #09101d 60%); box-shadow: inset 3px 0 0 var(--final); opacity: .88; }
-.game.final .g-name { color: #cbd5e1; }
-.game.final button.active:disabled { background: rgba(34,197,94,.2); color: #86efac; border-color: rgba(34,197,94,.5); opacity: 1; }
-.final .impact-badge { background: rgba(100,116,139,.24); color: #e2e8f0; }
-.final-code { color: #94a3b8; }
