@@ -19,7 +19,7 @@
           </div>
           <div>
             <h1>Seahawks 2026 Playoff Tracker</h1>
-            <div class="sub" id="subHeader">Remaining NFC games</div>
+            <div class="sub" id="subHeader">Remaining games that affect Seahawks playoff chances</div>
           </div>
         </div>
         <div class="actions">
@@ -27,25 +27,25 @@
           <button id="btnFinals">Update Scores</button>
           <button id="btnUndo" disabled>Undo</button>
           <button id="btnRedo" disabled>Redo</button>
-          <button id="btnReset">Reset Picks</button>
+          <button id="btnReset">Reset</button>
         </div>
       </header>
 
       <section class="kpis">
         <div class="kpi">
           <div class="k">Make Playoffs</div>
-          <div class="v" style="color: var(--green)" id="kClinch">—</div>
+          <div class="v" id="kClinch">—</div>
           <div class="m" id="kClinchSub">—</div>
         </div>
         <div class="kpi">
-          <div class="k">Win NFC West</div>
-          <div class="v" id="kDiv">—</div>
-          <div class="m" id="kDivSub">Seeds #1–#4 (home game)</div>
+          <div class="k">Games That Matter</div>
+          <div class="v" id="kRelevant">—</div>
+          <div class="m" id="kRelevantSub">IN vs. OUT only</div>
         </div>
         <div class="kpi">
-          <div class="k">Wild Card</div>
-          <div class="v" id="kWc">—</div>
-          <div class="m" id="kWcSub">Seeds #5–#7</div>
+          <div class="k">Most Likely Outcome</div>
+          <div class="v" id="kTopProb">—</div>
+          <div class="m" id="kTopRes">—</div>
         </div>
         <div class="kpi">
           <div class="k">Next Game</div>
@@ -55,9 +55,7 @@
       </section>
 
       <section class="seed-bar-wrap">
-        <div class="seed-bar-h">
-          <span>Seattle Seed Odds</span>
-        </div>
+        <div class="seed-bar-h"><span>Seattle Seed Odds</span></div>
         <div class="seed-bar" id="seedBar"></div>
         <div class="seed-legend" id="seedLegend"></div>
       </section>
@@ -65,9 +63,9 @@
       <div class="layout">
         <section class="card">
           <div class="card-h">
-            <h2>Pick Winners</h2>
+            <h2>Games That Matter</h2>
             <div class="actions">
-              <button id="btnSortImpact">Sort: By Week</button>
+              <button id="btnSortImpact">Sort: Chronology</button>
               <span class="pill" id="syncPill"></span>
             </div>
           </div>
@@ -83,15 +81,15 @@
 
         <section class="card">
           <div class="card-h">
-            <h2>Seahawks Paths</h2>
-            <span class="pill">Click any box to pick that winner</span>
+            <h2>Path Tree</h2>
+            <span class="pill">Click any box to treat that result as real</span>
           </div>
           <div id="treeBox"></div>
 
           <div class="toolbar">
             <div class="actions">
-              <h2>Sample Outcomes</h2>
-              <span class="pill">Projected final W–L</span>
+              <h2>Most Likely Scenarios</h2>
+              <span class="pill" id="tableCountPill">Exact probabilities</span>
             </div>
             <div class="actions">
               <select id="outcomeFilter">
@@ -108,23 +106,7 @@
 
           <div class="table-wrap">
             <table>
-              <thead>
-                <tr>
-                  <th>Result</th>
-                  <th>Seed</th>
-                  <th>SEA Left</th>
-                  <th class="sea">SEA</th>
-                  <th>SF</th>
-                  <th>LAR</th>
-                  <th>DET</th>
-                  <th>CHI</th>
-                  <th>MIN</th>
-                  <th>CAR</th>
-                  <th>NYG</th>
-                  <th>GB</th>
-                  <th>Seahawks Games</th>
-                </tr>
-              </thead>
+              <thead id="scenarioHead"></thead>
               <tbody id="scenarioRows"></tbody>
             </table>
           </div>

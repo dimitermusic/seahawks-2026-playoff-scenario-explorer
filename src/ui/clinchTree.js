@@ -1,60 +1,62 @@
 import { getLock } from "../state/store.js";
 import { esc } from "./format.js";
 
-function condCount(sim, gLen, samples, predFn) {
-  let n = 0, cl = 0;
-  for (let s = 0; s < samples; s++) {
-    if (!predFn(s * gLen)) continue;
-    n++; cl += sim.clinchedArr[s];
+function branchStats(scenarios, reqs) {
+  let prob = 0, pIn = 0;
+  for (const sc of scenarios) {
+    let ok = true;
+    for (let i = 0; i < reqs.length; i++) {
+      const [pos, val] = reqs[i];
+      if (((sc.mask >>> pos) & 1) !== val) { ok = false; break; }
+    }
+    if (ok) { prob += sc.prob; pIn += sc.isIn * sc.prob; }
   }
-  return { n, cl, p: n ? cl / n : 0 };
+  return { prob, p: prob > 0 ? pIn / prob : 0 };
 }
 
-export function renderClinchTree(container, { state, sim, games, pivotIds, samples, onLock }) {
-  const gLen = games.length;
-  const posById = new Map(games.map((g, i) => [g.id, i]));
+export function renderClinchTree(container, { state, sim, games, onLock }) {
   const lockedGames = games.filter((g) => getLock(state, g.id) !== -1);
-  const remaining = pivotIds.filter((id) => getLock(state, id) === -1 && posById.has(id));
+  // Top 3 highest-impact unlocked games that can change IN vs. OUT
+  const pivots = games
+    .map((g, pos) => ({ id: g.id, pos, g, swing: sim.impacts[pos], rel: sim.relevantMask[pos] === 1 }))
+    .filter((x) => x.rel && getLock(state, x.id) === -1)
+    .sort((a, b) => b.swing - a.swing)
+    .slice(0, 3);
 
-  const depth = remaining.length;
-  const nodeW = 290, nodeH = 66, gapX = 96;
+  const depth = pivots.length;
+  const nodeW = 270, nodeH = 62, gapX = 86;
   const W = Math.max(540, 28 + (depth + 1) * nodeW + depth * gapX);
-  const H = Math.max(156, (1 << depth) * (nodeH + 16) + 24);
+  const H = Math.max(150, (1 << depth) * (nodeH + 16) + 24);
   const nodes = [], edges = [];
 
-  function build(d, reqs, y0, y1, title, pid, val, parentP) {
+  function build(d, reqs, y0, y1, title, pid, val) {
     const id = nodes.length, x = 14 + d * (nodeW + gapX), y = (y0 + y1) / 2;
-    const st = d === 0
-      ? { n: samples, cl: sim.inCnt, p: sim.inCnt / samples }
-      : condCount(sim, gLen, samples, (wOff) => reqs.every(([p, v]) => sim.winnersAll[wOff + p] === v));
-    const delta = d > 0 && parentP !== null && st.n > 0
-      ? ` (${st.p - parentP >= 0 ? "+" : ""}${((st.p - parentP) * 100).toFixed(1)}%)` : "";
-    const status = st.n === 0 ? "No matching sims" : `${(st.p * 100).toFixed(1)}% make it${delta}`;
-    const stroke = st.n === 0 ? "#475569" : st.cl === st.n ? "#22c55e" : st.cl === 0 ? "#ef4444" : "#f59e0b";
-    const fill = st.n === 0 ? "#0c1320" : st.cl === st.n ? "#0b2417" : st.cl === 0 ? "#281016" : "#241a0a";
-    const meta = st.n ? `${st.cl.toLocaleString()} of ${st.n.toLocaleString()} sims` : "Didn't happen";
+    const st = d === 0 ? { prob: 1, p: sim.pIn } : branchStats(sim.scenarios, reqs);
+    const pct = st.p * 100;
+    const status = pct <= 0.0001 ? "0% · Eliminated" : pct >= 99.9999 ? "100% · Clinched" : `${pct.toFixed(1)}% make playoffs`;
+    const stroke = pct <= 0.0001 ? "#ef4444" : pct >= 99.9999 ? "#22c55e" : "#f59e0b";
+    const fill = pct <= 0.0001 ? "#281016" : pct >= 99.9999 ? "#0b2417" : "#241a0a";
+    const meta = d === 0 ? "Current state" : `${(st.prob * 100).toFixed(1)}% chance to reach`;
     nodes.push({ id, x, y, title, status, meta, stroke, fill, pid, val });
 
-    if (d < depth && st.n > 0) {
-      const nextId = remaining[d], nextPos = posById.get(nextId), g = games[nextPos], mid = (y0 + y1) / 2;
+    if (d < depth && pct > 0.0001 && pct < 99.9999) {
+      const pv = pivots[d], mid = (y0 + y1) / 2;
       for (const side of [0, 1]) {
-        const sub = condCount(sim, gLen, samples, (wOff) =>
-          reqs.every(([p, v]) => sim.winnersAll[wOff + p] === v) && sim.winnersAll[wOff + nextPos] === side,
-        );
-        if (sub.n > 0) {
-          const wTeam = side === 1 ? g.home : g.away, lTeam = side === 1 ? g.away : g.home;
-          const cId = build(d + 1, [...reqs, [nextPos, side]], side === 0 ? y0 : mid, side === 0 ? mid : y1, `${g.wk} · ${wTeam} beats ${lTeam}`, nextId, side, st.p);
-          edges.push({ from: id, to: cId, lbl: `${wTeam} wins`, dy: side === 0 ? -8 : 14 });
-        }
+        const sub = branchStats(sim.scenarios, [...reqs, [pv.pos, side]]);
+        if (sub.prob <= 0) continue;
+        const wTeam = side === 1 ? pv.g.home : pv.g.away;
+        const lTeam = side === 1 ? pv.g.away : pv.g.home;
+        const cId = build(d + 1, [...reqs, [pv.pos, side]], side === 0 ? y0 : mid, side === 0 ? mid : y1, `${wTeam} beats ${lTeam}`, pv.id, side);
+        edges.push({ from: id, to: cId, lbl: `${wTeam} W`, dy: side === 0 ? -8 : 14 });
       }
     }
     return id;
   }
 
   const rootTitle = lockedGames.length
-    ? `Your picks: ${lockedGames.map((g) => `${g.wk} ${getLock(state, g.id) ? g.home : g.away}`).join(", ")}`
-    : games.length ? "All remaining games" : "Final standings";
-  build(0, [], 12, H - 12, rootTitle, null, null, null);
+    ? `Locked: ${lockedGames.map((g) => `${getLock(state, g.id) ? g.home : g.away}`).join(", ")}`
+    : "Current reality";
+  build(0, [], 12, H - 12, rootTitle, null, null);
 
   let svg = `<div class="tree-box"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">`;
   for (const e of edges) {
@@ -67,7 +69,7 @@ export function renderClinchTree(container, { state, sim, games, pivotIds, sampl
       <rect width="${nodeW}" height="${nodeH}" rx="8" fill="${n.fill}" stroke="${n.stroke}" stroke-width="1.8"/>
       <text x="10" y="19" fill="#edf4ff" font-size="10.5" font-weight="700">${esc(n.title)}</text>
       <text x="10" y="38" fill="${n.stroke}" font-size="11.5" font-weight="800">${esc(n.status)}</text>
-      <text x="10" y="55" fill="#93a8c8" font-size="10">${esc(n.meta)}</text>
+      <text x="10" y="54" fill="#93a8c8" font-size="10">${esc(n.meta)}</text>
     </g>`;
   }
   container.innerHTML = svg + `</svg></div>`;

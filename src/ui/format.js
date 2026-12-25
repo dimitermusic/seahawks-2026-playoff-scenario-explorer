@@ -6,20 +6,16 @@ export function esc(s) {
 
 export const fmtRecord = (w, l, t) => (t ? `${w}-${l}-${t}` : `${w}-${l}`);
 
-export function buildScenariosCsv({ matched, sim, state, games, seaCount, tableTeamIdx, tableTeamCodes, baseT }) {
-  const lines = [`result,seed,sea_left,${tableTeamCodes.join(",")},all_winners`];
-  matched.forEach((s) => {
-    const tOff = s * 16, wOff = s * games.length;
-    const recs = tableTeamIdx.map((ti) => fmtRecord(sim.wAll[tOff + ti], sim.lAll[tOff + ti], baseT[ti])).join(",");
-    const winners = games.map((g, gi) => {
-      const code = sim.winnersAll[wOff + gi] ? g.home : g.away;
+export function buildScenariosCsv({ matched, cols, state }) {
+  const header = ["likelihood_pct", "result", "seed", ...cols.map(({ g }) => `${g.wk}_${g.away}@${g.home}`)];
+  const lines = [header.join(",")];
+  for (const sc of matched) {
+    const winners = cols.map(({ g, pos }) => {
+      const code = ((sc.mask >>> pos) & 1) === 1 ? g.home : g.away;
       return getLock(state, g.id) !== -1 ? `${code}*` : code;
-    }).join(" ");
-    const seed = sim.seaSeedArr[s];
-    const wins = sim.seaSlateArr[s];
-    const seaLeft = seaCount ? `${wins}-${seaCount - wins}` : "0-0";
-    lines.push(`${sim.clinchedArr[s] ? "IN" : "OUT"},${seed > 0 ? `#${seed}` : "OUT"},${seaLeft},${recs},"${winners}"`);
-  });
+    });
+    lines.push([`${(sc.prob * 100).toFixed(4)}%`, sc.isIn ? "IN" : "OUT", sc.seed > 0 ? `#${sc.seed}` : "OUT", ...winners].join(","));
+  }
   return lines.join("\n");
 }
 
