@@ -14,59 +14,49 @@
             <img
               src="https://a.espncdn.com/i/teamlogos/nfl/500/sea.png"
               alt="Seahawks"
-              onerror="
-                this.replaceWith(
-                  Object.assign(document.createElement('span'), {
-                    textContent: 'SEA',
-                    style: 'font-weight:800;color:#69be28;font-size:0.8rem;',
-                  }),
-                )
-              "
+              onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'SEA',style:'font-weight:800;color:#69be28;font-size:0.8rem;'}))"
             />
           </div>
           <div>
             <h1>Seahawks 2026 Playoff Tracker</h1>
-            <div class="sub">
-              Week 16–18 NFC Slate · 9–5 SEA · Next: LAR @ SEA Fri Dec 25, 5:15 PM PST
-            </div>
+            <div class="sub" id="subHeader">Remaining NFC games</div>
           </div>
         </div>
         <div class="actions">
-          <button id="btnOdds">Sync Vegas Odds</button>
-          <button id="btnFinals">Sync Final Scores</button>
+          <button id="btnOdds">Update Odds</button>
+          <button id="btnFinals">Update Scores</button>
           <button id="btnUndo" disabled>Undo</button>
           <button id="btnRedo" disabled>Redo</button>
-          <button id="btnReset">Reset Locks</button>
+          <button id="btnReset">Reset Picks</button>
         </div>
       </header>
 
       <section class="kpis">
         <div class="kpi">
-          <div class="k">Seattle Playoff Share</div>
+          <div class="k">Make Playoffs</div>
           <div class="v" style="color: var(--green)" id="kClinch">—</div>
-          <div class="m" id="kClinchSub">Worker Monte Carlo</div>
+          <div class="m" id="kClinchSub">—</div>
         </div>
         <div class="kpi">
-          <div class="k">Simulated Worlds</div>
-          <div class="v" id="kPaths">—</div>
-          <div class="m" id="kOpen">Remaining games</div>
+          <div class="k">Win NFC West</div>
+          <div class="v" id="kDiv">—</div>
+          <div class="m" id="kDivSub">Seeds #1–#4 (home game)</div>
         </div>
         <div class="kpi">
-          <div class="k">Non-Playoff Share</div>
-          <div class="v" style="color: var(--red)" id="kElim">—</div>
-          <div class="m" id="kElimSub">Sampled worlds</div>
+          <div class="k">Wild Card</div>
+          <div class="v" id="kWc">—</div>
+          <div class="m" id="kWcSub">Seeds #5–#7</div>
         </div>
         <div class="kpi">
-          <div class="k">Next SEA Line</div>
+          <div class="k">Next Game</div>
           <div class="v" id="kLine">—</div>
-          <div class="m" id="kLineMeta"></div>
+          <div class="m" id="kLineMeta">—</div>
         </div>
       </section>
 
       <section class="seed-bar-wrap">
         <div class="seed-bar-h">
-          <span>SEA Seed Distribution</span>
-          <span class="pill" id="seedMeta">Full NFL Tiebreakers</span>
+          <span>Seattle Seed Odds</span>
         </div>
         <div class="seed-bar" id="seedBar"></div>
         <div class="seed-legend" id="seedLegend"></div>
@@ -75,40 +65,44 @@
       <div class="layout">
         <section class="card">
           <div class="card-h">
-            <h2>Scenario Modeler</h2>
+            <h2>Pick Winners</h2>
             <div class="actions">
-              <button id="btnSortImpact">Sort: Slate</button>
-              <span class="pill" id="syncPill">Ready</span>
+              <button id="btnSortImpact">Sort: By Week</button>
+              <span class="pill" id="syncPill"></span>
             </div>
           </div>
           <div class="impact-legend">
-            <span><i class="dot" style="background: var(--cyan)"></i>High (&ge;8%)</span>
+            <span>Swing:</span>
+            <span><i class="dot" style="background: var(--cyan)"></i>Big (8%+)</span>
             <span><i class="dot" style="background: var(--amber)"></i>Med (3–8%)</span>
-            <span><i class="dot" style="background: #94a3b8"></i>Low (&lt;3%)</span>
-            <span><i class="dot" style="background: var(--sea)"></i>Locked</span>
+            <span><i class="dot" style="background: #94a3b8"></i>Small (&lt;3%)</span>
+            <span><i class="dot" style="background: var(--sea)"></i>Your pick</span>
           </div>
           <div class="games-scroll" id="gamesList"></div>
         </section>
 
         <section class="card">
           <div class="card-h">
-            <h2>Clinch Tree</h2>
-            <span class="pill" id="coveragePill"></span>
+            <h2>Seahawks Paths</h2>
+            <span class="pill">Click any box to pick that winner</span>
           </div>
           <div id="treeBox"></div>
 
           <div class="toolbar">
-            <h2>Ranked Full Scenarios</h2>
+            <div class="actions">
+              <h2>Sample Outcomes</h2>
+              <span class="pill">Projected final W–L</span>
+            </div>
             <div class="actions">
               <select id="outcomeFilter">
-                <option value="ALL">All scenarios</option>
-                <option value="IN">In-sample playoff</option>
-                <option value="OUT">In-sample out</option>
+                <option value="ALL">All outcomes</option>
+                <option value="IN">Seahawks IN</option>
+                <option value="OUT">Seahawks OUT</option>
               </select>
               <button id="prevPage">Prev</button>
-              <span class="pill" id="pagePill">1 / 1</span>
+              <span class="pill" id="pagePill">Page 1 of 1</span>
               <button id="nextPage">Next</button>
-              <button id="exportCsv">CSV</button>
+              <button id="exportCsv">Export CSV</button>
             </div>
           </div>
 
@@ -116,11 +110,9 @@
             <table>
               <thead>
                 <tr>
-                  <th>Rank</th>
-                  <th>Status</th>
+                  <th>Result</th>
                   <th>Seed</th>
-                  <th>Share</th>
-                  <th>SEA Slate</th>
+                  <th>SEA Left</th>
                   <th class="sea">SEA</th>
                   <th>SF</th>
                   <th>LAR</th>
@@ -130,7 +122,7 @@
                   <th>CAR</th>
                   <th>NYG</th>
                   <th>GB</th>
-                  <th>Winners (* = locked)</th>
+                  <th>Seahawks Games</th>
                 </tr>
               </thead>
               <tbody id="scenarioRows"></tbody>
@@ -139,7 +131,6 @@
         </section>
       </div>
     </div>
-
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

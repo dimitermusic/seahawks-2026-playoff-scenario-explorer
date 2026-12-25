@@ -324,7 +324,7 @@ button.active {
 }
 table {
   width: 100%;
-  min-width: 1180px;
+  min-width: 780px;
   border-collapse: collapse;
   font-size: 0.77rem;
 }

@@ -6,10 +6,9 @@ export function esc(s) {
 
 export const fmtRecord = (w, l, t) => (t ? `${w}-${l}-${t}` : `${w}-${l}`);
 
-export function buildScenariosCsv({ matched, sim, state, games, seaCount, tableTeamIdx, tableTeamCodes, baseT, samples }) {
-  const lines = [`rank,status,seed,share,sea_slate,${tableTeamCodes.join(",")},winners`];
-  const share = ((1 / samples) * 100).toFixed(4);
-  matched.forEach((s, i) => {
+export function buildScenariosCsv({ matched, sim, state, games, seaCount, tableTeamIdx, tableTeamCodes, baseT }) {
+  const lines = [`result,seed,sea_left,${tableTeamCodes.join(",")},all_winners`];
+  matched.forEach((s) => {
     const tOff = s * 16, wOff = s * games.length;
     const recs = tableTeamIdx.map((ti) => fmtRecord(sim.wAll[tOff + ti], sim.lAll[tOff + ti], baseT[ti])).join(",");
     const winners = games.map((g, gi) => {
@@ -17,7 +16,9 @@ export function buildScenariosCsv({ matched, sim, state, games, seaCount, tableT
       return getLock(state, g.id) !== -1 ? `${code}*` : code;
     }).join(" ");
     const seed = sim.seaSeedArr[s];
-    lines.push(`${i + 1},${sim.clinchedArr[s] ? "IN" : "OUT"},${seed > 0 ? `#${seed}` : "OUT"},${share}%,${sim.seaSlateArr[s]}/${seaCount},${recs},"${winners}"`);
+    const wins = sim.seaSlateArr[s];
+    const seaLeft = seaCount ? `${wins}-${seaCount - wins}` : "0-0";
+    lines.push(`${sim.clinchedArr[s] ? "IN" : "OUT"},${seed > 0 ? `#${seed}` : "OUT"},${seaLeft},${recs},"${winners}"`);
   });
   return lines.join("\n");
 }

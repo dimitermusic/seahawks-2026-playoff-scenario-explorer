@@ -2,7 +2,7 @@ import { getGameLine, getLock } from "../state/store.js";
 
 export function renderGamesList(container, { state, sim, games }) {
   if (!games.length) {
-    container.innerHTML = `<div class="pill" style="padding:12px">All games complete.</div>`;
+    container.innerHTML = `<div class="pill" style="padding:12px">No games left.</div>`;
     return;
   }
   const list = games.map((g, pos) => ({ g, swing: sim.impacts[pos] }));
@@ -15,16 +15,16 @@ export function renderGamesList(container, { state, sim, games }) {
   container.innerHTML = list.map(({ g, swing }) => {
     const l = getLock(state, g.id);
     const impClass = l !== -1 ? "locked" : swing >= 8 ? "imp-high" : swing >= 3 ? "imp-med" : "imp-low";
-    const badge = l !== -1 ? "LOCKED" : `${swing.toFixed(1)}% impact`;
+    const badge = l !== -1 ? "YOUR PICK" : `${swing.toFixed(1)}% swing`;
     return `<div class="game ${impClass}">
       <div>
-        <div class="g-name">${g.wk} ${g.away} @ ${g.home}</div>
+        <div class="g-name">${g.wk} · ${g.away} @ ${g.home}</div>
         <div class="g-meta"><span>${getGameLine(state, g)}</span><span class="impact-badge">${badge}</span></div>
       </div>
       <div class="btns">
         <button data-id="${g.id}" data-v="0" class="${l === 0 ? "active" : ""}">${g.away}</button>
         <button data-id="${g.id}" data-v="1" class="${l === 1 ? "active" : ""}">${g.home}</button>
-        <button data-id="${g.id}" data-v="-1" class="${l === -1 ? "active" : ""}">Any</button>
+        <button data-id="${g.id}" data-v="-1" ${l === -1 ? "disabled" : ""}>Clear</button>
       </div>
     </div>`;
   }).join("");

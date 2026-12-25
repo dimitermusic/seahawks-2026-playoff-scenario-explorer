@@ -14,11 +14,14 @@ import { renderSummary } from "./ui/summary.js";
 
 const $ = (id) => document.getElementById(id);
 const els = {
+  subHeader: $("subHeader"),
   btnOdds: $("btnOdds"), btnFinals: $("btnFinals"), btnUndo: $("btnUndo"), btnRedo: $("btnRedo"),
   btnReset: $("btnReset"), btnSortImpact: $("btnSortImpact"), syncPill: $("syncPill"),
-  coveragePill: $("coveragePill"), kClinch: $("kClinch"), kClinchSub: $("kClinchSub"),
-  kPaths: $("kPaths"), kOpen: $("kOpen"), kElim: $("kElim"), kElimSub: $("kElimSub"),
-  kLine: $("kLine"), kLineMeta: $("kLineMeta"), seedBar: $("seedBar"), seedLegend: $("seedLegend"),
+  kClinch: $("kClinch"), kClinchSub: $("kClinchSub"),
+  kDiv: $("kDiv"), kDivSub: $("kDivSub"),
+  kWc: $("kWc"), kWcSub: $("kWcSub"),
+  kLine: $("kLine"), kLineMeta: $("kLineMeta"),
+  seedBar: $("seedBar"), seedLegend: $("seedLegend"),
   gamesList: $("gamesList"), treeBox: $("treeBox"), outcomeFilter: $("outcomeFilter"),
   prevPage: $("prevPage"), nextPage: $("nextPage"), pagePill: $("pagePill"),
   exportCsv: $("exportCsv"), scenarioRows: $("scenarioRows"),
@@ -27,7 +30,7 @@ const els = {
 const BASE_REC = { w: BASE_W, l: BASE_L, t: BASE_T, c: BASE_C };
 const store = createStore({ storageKey: STORAGE_KEY });
 const worker = new Worker(new URL("./sim/worker.js", import.meta.url), { type: "module" });
-worker.onerror = (e) => { els.syncPill.textContent = `Worker error: ${e.message}`; console.error(e); };
+worker.onerror = (e) => { els.syncPill.textContent = `Error: ${e.message}`; console.error(e); };
 
 let jobSeq = 0, latestSim = null, latestSlate = null, latestMatched = [], latestPage = 0, latestPages = 1;
 
@@ -35,24 +38,27 @@ function syncChrome(state) {
   els.btnUndo.disabled = !store.canUndo();
   els.btnRedo.disabled = !store.canRedo();
   els.outcomeFilter.value = state.ui.filter;
-  els.btnSortImpact.textContent = state.ui.sortByImpact ? "Sort: Impact" : "Sort: Slate";
+  els.btnSortImpact.textContent = state.ui.sortByImpact ? "Sort: By Impact" : "Sort: By Week";
   els.btnSortImpact.classList.toggle("active", state.ui.sortByImpact);
 }
 
 function render(state, sim, slate) {
   const seaGames = slate.games.filter((g) => g.aIdx === SEA_IDX || g.hIdx === SEA_IDX);
   const pivotIds = seaGames.map((g) => g.id);
-  renderSummary(els, { state, sim, games: slate.games, seaGames, samples: SAMPLES });
+  renderSummary(els, { state, sim, base: slate.base, seaGames, seaIdx: SEA_IDX, samples: SAMPLES });
   renderGamesList(els.gamesList, { state, sim, games: slate.games });
   renderClinchTree(els.treeBox, { state, sim, games: slate.games, pivotIds, samples: SAMPLES, onLock: (id, val) => store.setLock(id, val) });
-  const meta = renderScenariosTable(els, { state, sim, games: slate.games, seaCount: seaGames.length, tableTeamIdx: TABLE_TEAM_IDX, baseT: BASE_T, pageSize: PAGE_SIZE, samples: SAMPLES });
+  const meta = renderScenariosTable(els, {
+    state, sim, games: slate.games, seaGames, seaIdx: SEA_IDX,
+    tableTeamIdx: TABLE_TEAM_IDX, baseT: BASE_T, pageSize: PAGE_SIZE, samples: SAMPLES,
+  });
   latestMatched = meta.matched; latestPage = meta.page; latestPages = meta.pages;
 }
 
 function scheduleSim(state) {
   latestSlate = deriveSlate(GAMES, BASE_REC, state.done);
   const seq = ++jobSeq;
-  els.syncPill.textContent = "Simulating...";
+  els.syncPill.textContent = "Updating...";
   worker.postMessage({
     seq, samples: SAMPLES, seed: RNG_SEED, base: latestSlate.base,
     locks: latestSlate.games.map((g) => getLock(state, g.id)),
@@ -65,7 +71,7 @@ function scheduleSim(state) {
 worker.onmessage = ({ data }) => {
   if (data.seq !== jobSeq) return;
   latestSim = data;
-  els.syncPill.textContent = "Ready";
+  if (els.syncPill.textContent === "Updating...") els.syncPill.textContent = "";
   render(store.getState(), latestSim, latestSlate);
 };
 
@@ -84,16 +90,16 @@ async function runSync(btn, label, task, onData) {
 
 els.gamesList.onclick = (ev) => {
   const btn = ev.target.closest("button[data-id]");
-  if (btn) store.setLock(Number(btn.dataset.id), Number(btn.dataset.v));
+  if (btn && !btn.disabled) store.setLock(Number(btn.dataset.id), Number(btn.dataset.v));
 };
 
-els.btnOdds.onclick = () => runSync(els.btnOdds, "Syncing...",
+els.btnOdds.onclick = () => runSync(els.btnOdds, "Updating odds...",
   () => fetchOdds({ games: latestSlate?.games || GAMES, teamMap: TEAM_FULL_TO_CODE }),
-  (items) => { if (items.length) store.applyOdds(items); return `Synced ${items.length}`; });
+  (items) => { if (items.length) store.applyOdds(items); return items.length ? `Updated ${items.length} odds` : "No new odds"; });
 
-els.btnFinals.onclick = () => runSync(els.btnFinals, "Checking finals...",
+els.btnFinals.onclick = () => runSync(els.btnFinals, "Checking scores...",
   () => fetchFinals({ games: latestSlate?.games || GAMES, normCode }),
-  (items) => { if (items.length) store.applyFinals(items); return items.length ? `Pruned ${items.length}` : "No new finals"; });
+  (items) => { if (items.length) store.applyFinals(items); return items.length ? `Removed ${items.length} final` : "No new finals"; });
 
 els.btnSortImpact.onclick = () => store.toggleSortByImpact();
 els.btnReset.onclick = () => store.resetLocks();
@@ -105,7 +111,7 @@ els.nextPage.onclick = () => store.setPage(Math.min(latestPages - 1, latestPage 
 els.exportCsv.onclick = () => {
   if (!latestSim || !latestSlate || !latestMatched.length) return;
   const seaCount = latestSlate.games.filter((g) => g.aIdx === SEA_IDX || g.hIdx === SEA_IDX).length;
-  downloadCsv("seahawks_2026_mc_scenarios.csv", buildScenariosCsv({
+  downloadCsv("seahawks_2026_outcomes.csv", buildScenariosCsv({
     matched: latestMatched, sim: latestSim, state: store.getState(), games: latestSlate.games,
     seaCount, tableTeamIdx: TABLE_TEAM_IDX, tableTeamCodes: TABLE_TEAM_CODES, baseT: BASE_T, samples: SAMPLES,
   }));

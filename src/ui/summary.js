@@ -1,4 +1,5 @@
-import { getCounts, getGameLine } from "../state/store.js";
+import { getGameLine } from "../state/store.js";
+import { fmtRecord } from "./format.js";
 
 const SEED_META = [
   { s: 1, label: "#1", color: "#22c55e" }, { s: 2, label: "#2", color: "#4ade80" },
@@ -7,21 +8,26 @@ const SEED_META = [
   { s: 7, label: "#7", color: "#f59e0b" }, { s: 0, label: "OUT", color: "#ef4444" },
 ];
 
-export function renderSummary(els, { state, sim, games, seaGames, samples }) {
-  const counts = getCounts(state, games);
-  const pIn = sim.inCnt / samples, pOut = sim.outCnt / samples;
+export function renderSummary(els, { state, sim, base, seaGames, seaIdx, samples }) {
+  const rec = fmtRecord(base.w[seaIdx], base.l[seaIdx], base.t[seaIdx]);
+  const left = seaGames.length;
+  els.subHeader.textContent = left
+    ? `SEA ${rec} · ${left} Seahawks game${left === 1 ? "" : "s"} left`
+    : `SEA ${rec} · Season complete`;
 
-  els.kClinch.textContent = `${(pIn * 100).toFixed(1)}%`;
-  els.kClinchSub.textContent = `${sim.inCnt.toLocaleString()} / ${samples.toLocaleString()} worlds`;
-  els.kPaths.textContent = samples.toLocaleString();
-  els.kOpen.textContent = games.length ? `${counts.open} open · ${counts.locked} locked` : "Slate complete";
-  els.kElim.textContent = `${(pOut * 100).toFixed(1)}%`;
-  els.kElimSub.textContent = `${sim.outCnt.toLocaleString()} / ${samples.toLocaleString()} worlds`;
-  els.coveragePill.textContent = `${counts.spreads} spreads · ${counts.tbds} TBD`;
+  const pIn = (sim.inCnt / samples) * 100;
+  const pOut = (sim.outCnt / samples) * 100;
+  const divCnt = sim.seedCounts[1] + sim.seedCounts[2] + sim.seedCounts[3] + sim.seedCounts[4];
+  const wcCnt = sim.seedCounts[5] + sim.seedCounts[6] + sim.seedCounts[7];
+
+  els.kClinch.textContent = `${pIn.toFixed(1)}%`;
+  els.kClinchSub.textContent = `Miss playoffs: ${pOut.toFixed(1)}%`;
+  els.kDiv.textContent = `${((divCnt / samples) * 100).toFixed(1)}%`;
+  els.kWc.textContent = `${((wcCnt / samples) * 100).toFixed(1)}%`;
 
   const nextSea = seaGames[0];
   els.kLine.textContent = nextSea ? getGameLine(state, nextSea) : "Done";
-  els.kLineMeta.textContent = nextSea ? `${nextSea.wk} ${nextSea.away} @ ${nextSea.home}` : "No SEA games left";
+  els.kLineMeta.textContent = nextSea ? `${nextSea.wk} · ${nextSea.away} @ ${nextSea.home}` : "No SEA games left";
 
   els.seedBar.innerHTML = SEED_META.map((m) => {
     const pct = (sim.seedCounts[m.s] / samples) * 100;
@@ -29,7 +35,7 @@ export function renderSummary(els, { state, sim, games, seaGames, samples }) {
   }).join("");
 
   els.seedLegend.innerHTML = SEED_META.map((m) => {
-    const cnt = sim.seedCounts[m.s];
-    return `<span><i class="dot" style="background:${m.color}"></i>${m.label}: <strong>${((cnt / samples) * 100).toFixed(1)}%</strong> (${cnt.toLocaleString()})</span>`;
+    const pct = (sim.seedCounts[m.s] / samples) * 100;
+    return `<span><i class="dot" style="background:${m.color}"></i>${m.label}: <strong>${pct.toFixed(1)}%</strong></span>`;
   }).join("");
 }
