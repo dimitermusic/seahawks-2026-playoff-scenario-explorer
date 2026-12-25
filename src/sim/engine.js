@@ -54,7 +54,7 @@ function evalSeed({ base, gamesMeta, mask, divList, divOf, seaIdx }) {
 }
 
 // Exact enumeration over remaining open games (falls back to high-sample MC only if >15 open games)
-export function runExactOrSim({ base, locks, probs, divList, divOf, seaIdx, gamesMeta }) {
+export function runExactOrSim({ base, locks, probs, divList, divOf, seaIdx, gamesMeta }, onProgress = null) {
   const openPos = [];
   let baseMask = 0;
   for (let i = 0; i < gamesMeta.length; i++) {
@@ -72,7 +72,11 @@ export function runExactOrSim({ base, locks, probs, divList, divOf, seaIdx, game
   const scenarios = [];
   let pInTotal = 0;
 
+  const chunk = 65536;
   for (let idx = 0; idx < total; idx++) {
+    if (onProgress && idx > 0 && (idx % chunk) === 0) {
+      onProgress({ done: idx, total });
+    }
     let mask = baseMask, prob = 1;
     for (let j = 0; j < k; j++) {
       const pos = openPos[j];

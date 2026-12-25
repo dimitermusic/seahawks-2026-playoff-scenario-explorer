@@ -1,3 +1,4 @@
+import { makeSimKey, getCachedSim, setCachedSim } from "./sim/cache.js";
 import { PAGE_SIZE, STORAGE_KEY } from "./config.js";
 import {
   BASE_C, BASE_L, BASE_T, BASE_W, DIV_LIST, DIV_OF, GAMES, SEA_IDX,
@@ -55,19 +56,49 @@ function scheduleSim(state) {
   latestSlate = deriveSlate(GAMES, BASE_REC, state.done);
   const seq = ++jobSeq;
   els.syncPill.textContent = "Calculating...";
-  worker.postMessage({
+  latestSimKey = makeSimKey({ seaIdx: slate.seaIdx, locks: state.locks, probs, gamesMeta: slate.gamesMeta });
+  getCachedSim(latestSimKey).then((cached) => {
+    if (seq !== jobSeq) return;
+    if (cached) {
+      latestSim = cached;
+      els.syncPill.textContent = "";
+      render(store.getState(), latestSim, latestSlate);
+      return;
+    }
+    worker.postMessage({
     seq, base: latestSlate.base,
     locks: latestSlate.games.map((g) => getLock(state, g.id)),
     probs: latestSlate.games.map((g) => effectiveProb(state, g)),
     divList: DIV_LIST, divOf: Array.from(DIV_OF), seaIdx: SEA_IDX,
     gamesMeta: latestSlate.games.map((g) => ({ aIdx: g.aIdx, hIdx: g.hIdx, conf: g.conf, isDiv: g.isDiv })),
   });
+  });
+}
+
+let latestSimKey = null;
+
+function fmtCount(n) {
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+  if (n >= 1e3) return `${(n / 1e3).toFixed(0)}K`;
+  return String(n);
 }
 
 worker.onmessage = ({ data }) => {
   if (data.seq !== jobSeq) return;
-  latestSim = data;
-  if (els.syncPill.textContent === "Calculating...") els.syncPill.textContent = "";
+  if (data.type === "error" || data.error) {
+    els.syncPill.textContent = `Worker error: ${data.error}`;
+    console.error("Worker error:", data.error);
+    return;
+  }
+  if (data.type === "progress") {
+    const pct = Math.min(99, Math.round((data.done / data.total) * 100));
+    els.syncPill.textContent = `Exact: ${pct}% (${fmtCount(data.done)} / ${fmtCount(data.total)})`;
+    return;
+  }
+  const { type, ...simData } = data;
+  latestSim = simData;
+  if (latestSimKey) setCachedSim(latestSimKey, simData);
+  els.syncPill.textContent = "";
   render(store.getState(), latestSim, latestSlate);
 };
 
