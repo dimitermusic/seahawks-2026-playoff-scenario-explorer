@@ -56,7 +56,7 @@ function scheduleSim(state) {
   latestSlate = deriveSlate(GAMES, BASE_REC, state.done);
   const seq = ++jobSeq;
   els.syncPill.textContent = "Calculating...";
-  latestSimKey = makeSimKey({ seaIdx: slate.seaIdx, locks: state.locks, probs, gamesMeta: slate.gamesMeta });
+  latestSimKey = makeSimKey({ seaIdx: latestSlate.seaIdx, locks: state.locks, probs, gamesMeta: latestSlate.gamesMeta });
   getCachedSim(latestSimKey).then((cached) => {
     if (seq !== jobSeq) return;
     if (cached) {
